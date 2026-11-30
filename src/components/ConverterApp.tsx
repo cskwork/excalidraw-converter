@@ -374,6 +374,7 @@ export function ConverterApp() {
 
   const handlePanelKey = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && hasInput && !isConverting) {
         e.preventDefault();
         void handleConvert();
@@ -423,7 +424,7 @@ export function ConverterApp() {
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`converter-key converter-tab !min-h-[36px] !flex-row ${view === v ? "is-active" : ""}`}
+            className={`converter-key converter-tab !min-h-[44px] !flex-row ${view === v ? "is-active" : ""}`}
           >
             <span className="converter-tab__led !top-1/2 !-translate-y-1/2" aria-hidden />
             {v === "panel" ? "Panel" : "Canvas"}
@@ -530,7 +531,7 @@ export function ConverterApp() {
 
         {/* Fault message */}
         {failure && (
-          <div role="alert" className="converter-card converter-card--error mx-4 mb-3 flex items-start gap-2 px-3 py-2.5 text-[12.5px] leading-snug">
+          <div role="alert" className="converter-card converter-card--error mx-4 mb-3 flex items-start gap-2 px-3 py-2.5 text-[0.875rem] leading-snug">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
             <div className="flex flex-col gap-2">
               <span>{failure.message}</span>
