@@ -24,8 +24,8 @@ The output is not a picture: it is native Excalidraw elements (shapes, bound tex
 ## Operating Context
 
 - Single-screen tool: an input panel (Text / File / Image modes) beside a full Excalidraw canvas.
-- Conversion runs through the Claude Agent SDK and authenticates with the local Claude Code CLI OAuth session. It works when the app runs locally on a machine with Claude Code signed in. The hosted Vercel deployment has no such session, and its `/api/convert` returns HTTP 500 (observed 2026-09-24). The hosted site is therefore a demo of the interface and the editor, not a working converter.
-- Work persists in localStorage (canvas elements, text draft, input mode, theme).
+- An on-device engine converts in the browser on every deployment (added 2026-12-23). A second engine runs through the Claude Agent SDK and authenticates with the local Claude Code CLI OAuth session. It works when the app runs locally on a machine with Claude Code signed in. The hosted Vercel deployment has no such session, and its `/api/convert` returns HTTP 500 (observed 2026-09-24). The hosted site therefore offers only the on-device engine.
+- Work persists in localStorage (canvas elements, the last eight replaced canvases, text draft, input mode, engine, theme).
 
 ## Capabilities and Constraints
 
@@ -48,7 +48,7 @@ The output is not a picture: it is native Excalidraw elements (shapes, bound tex
 ## Product Principles
 
 1. The canvas is the product; the input panel serves it.
-2. Be honest about where conversion works (locally with Claude Code) and where it does not (the hosted demo).
+2. Be honest about what each engine can read: the on-device engine follows notation, Claude (local runs) reads anything.
 3. Every output stays editable Excalidraw, never a flattened image.
 4. Keep the path from input to diagram to one action.
 

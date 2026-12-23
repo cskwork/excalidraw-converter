@@ -1,8 +1,8 @@
 # Architecture
 
 Excalidraw Converter is a single Next.js 15 (App Router) app. The browser holds the input panel
-and the Excalidraw editor; one API route turns the input into Excalidraw elements by calling Claude
-through the Claude Agent SDK. There is no database and no user account; the browser's
+and the Excalidraw editor. Two engines turn input into Excalidraw elements: one runs in the browser,
+the other is an API route that calls Claude through the Claude Agent SDK. There is no database and no user account; the browser's
 localStorage keeps the session.
 
 ## Components
@@ -10,7 +10,11 @@ localStorage keeps the session.
 | Component | Path | Responsibility |
 |-----------|------|----------------|
 | Page shell | `src/app/page.tsx`, `src/app/layout.tsx` | Renders `ConverterApp`; metadata and icons |
-| Converter UI | `src/components/ConverterApp.tsx` | Text / File / Image modes, Convert and Cancel, status window, theme, resizable panel, mobile panel/canvas switch, localStorage persistence |
+| Converter UI | `src/components/ConverterApp.tsx` | Composes the panel, canvas and output tray; modes, shortcuts, mobile panel/canvas switch |
+| Session | `src/hooks/useSession.ts`, `src/lib/session-store.ts` | Drafts, settings, canvas and earlier canvases in localStorage; damaged data reads as empty, a full store drops the oldest earlier canvas first |
+| Conversion | `src/hooks/useConversion.ts` | Runs one conversion at a time with either engine; cancel, timeout, clock, failure messages |
+| On-device engine | `src/lib/local-engine/` | `read-*.ts` (input to a graph or table), `layout.ts` + `geometry.ts` (positions and arrows, with Dagre), `trace-image.ts` + `split-crossings.ts` (pixels to shapes and lines): all pure. `index.ts` is the only file that touches the DOM, Excalidraw or Mermaid |
+| Output | `src/components/OutputTray.tsx`, `src/lib/export-scene.ts` | Copy, PNG, SVG, `.excalidraw`, earlier canvases |
 | Input widgets | `src/components/TextInput.tsx`, `FileUpload.tsx`, `ImageUpload.tsx`, `DropBay.tsx` | Text area and drag-and-drop bays; run client-side upload checks before anything is sent |
 | Status window | `src/components/StatusWindow.tsx` | Elapsed clock, result summary, error message |
 | Editor | `src/components/ExcalidrawWrapper.tsx` | Loads `@excalidraw/excalidraw` client-only (`next/dynamic`), places each new scene once per request (`nonce`), fits it to the viewport, and defers the fit if the canvas is hidden (mobile) |
@@ -23,7 +27,14 @@ localStorage keeps the session.
 | Element helpers | `src/lib/element-helpers.ts` | `validateElements` (filter, dedupe ids, defaults), `autoLayout` (re-grid overlapping shapes), element factories |
 | Logger | `src/lib/logger.ts` | One-line JSON logs with a per-request `requestId` |
 
-## Data flow (one conversion)
+## Data flow (on this device)
+
+`input -> readText / readDocument -> Reading -> graphSkeletons / tableSkeletons -> convertToExcalidrawElements -> canvas`.
+Images go through `traceImage -> traceSkeletons` instead, and Mermaid through
+`@excalidraw/mermaid-to-excalidraw`. Input that cannot be drawn throws `UnreadableInputError`, whose
+message is shown as is; anything left out is reported in the status window.
+
+## Data flow (one conversion with Claude)
 
 ```mermaid
 sequenceDiagram
@@ -72,6 +83,8 @@ sequenceDiagram
 | `@excalidraw/excalidraw` | Editor component and `convertToExcalidrawElements` for the sample |
 | `next`, `react`, `react-dom` | App Router, API route, UI |
 | `lucide-react` | Icons |
+| `@dagrejs/dagre` | Layered graph layout for the on-device engine |
+| `@excalidraw/mermaid-to-excalidraw` | Mermaid to editable elements (already shipped with Excalidraw) |
 | Tailwind CSS | Styling |
 | Vitest + jsdom, Playwright | Unit and end-to-end tests |
 
@@ -83,11 +96,11 @@ sequenceDiagram
 | File over 10 MB | `route.ts` (and client first) | 413 |
 | Unsupported image or document type | `route.ts` (and client first) | 415 |
 | Image bytes don't match the declared type | `route.ts` + `magic-bytes.ts` | 400 "File content does not match declared type" |
-| `ANTHROPIC_API_KEY` set, or Claude Code not available | `assertOAuthAuth`, SDK | 500 "Internal server error" (details only in the server log); the client shows "engine isn't reachable, run locally or load the sample" |
+| `ANTHROPIC_API_KEY` set, or Claude Code not available | `assertOAuthAuth`, SDK | 500 "Internal server error" (details only in the server log); the client shows "engine isn't reachable, with keys to draw on this device or load the sample" |
 | Agent returns an error result, no result, or times out (120 s) | `route.ts` | 502 with the reason |
 | Reply isn't a JSON array, or has no valid elements | `route.ts` | 502 |
 | Client gives up at 130 s, user cancels, network down | `convert-client.ts` | Timeout, cancelled, or network message |
-| localStorage full or blocked | `ConverterApp.tsx` | Ignored; the session simply isn't restored |
+| localStorage full or blocked | `session-store.ts`, `useSession.ts` | The tray says the canvas is not saved and suggests saving it as a file |
 
 Known gaps: the 120 s race returns an error to the user but does not abort the SDK query itself (the
 per-request `maxBudgetUsd: 0.25` cap bounds its cost); the endpoint has no requester authentication
@@ -96,5 +109,5 @@ or rate limiting; `autoLayout` does not move arrows when it re-grids shapes.
 ## Deployment
 
 `main` deploys to Vercel from git. On Vercel there is no Claude Code session, so conversion returns
-500 and the UI offers the sample diagram instead (see ADR 0001). CI (`.github/workflows/ci.yml`)
+500; the page is built with `VERCEL` set and offers only the on-device engine (ADR 0001, ADR 0004). CI (`.github/workflows/ci.yml`)
 runs typecheck, lint, unit tests with coverage, Playwright, and a production build.

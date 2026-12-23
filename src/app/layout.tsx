@@ -7,7 +7,7 @@ const legend = Martian_Mono({ subsets: ["latin"], variable: "--font-legend", dis
 
 const title = "Excalidraw Converter — Turn anything into diagrams";
 const description =
-  "Convert text, documents and images into editable Excalidraw diagrams with the Claude Agent SDK.";
+  "Turn text, Mermaid, documents and images of diagrams into editable Excalidraw drawings, in your browser.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://excalidraw-converter.vercel.app"),
