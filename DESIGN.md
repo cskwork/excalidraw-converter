@@ -146,7 +146,7 @@ The instrument ships in two colorways that follow the app theme: a putty chassis
 
 ## Layout
 
-Desktop: a resizable panel (280-600px, default 360px) on the left, a 6px resize rail, the canvas filling the rest. Panel order is fixed: plate (wordmark + theme key), status window, mode keys, a groove, the scrolling input bay (field or drop bay, then example cells and the sample key), the fault card when present, then the commit key and a one-line note pinned to the bottom.
+Desktop: a resizable panel (280-600px, default 360px) on the left, a 6px resize rail, the canvas filling the rest. Panel order is fixed: plate (wordmark + theme key), status window, mode keys, a groove, the scrolling input bay (field or drop bay, what it can read, then example cells and the sample key), the fault card when present, then the engine keys where both engines run, the commit key and a short note pinned to the bottom.
 
 Mobile (below 768px): a two-key Panel / Canvas switch on top; only one view shows at a time. Anything that places a diagram (conversion, sample) switches to Canvas.
 
@@ -185,8 +185,17 @@ Softly squared hardware corners: wells 6px, keys 7px, the commit key 9px, the st
 - **Text field:** recessed well, orange caret, character meter below that turns fault-colored past 100,000 characters.
 - **Drop bays:** hatched recessed slot; drag-over draws a 2px orange inner ring; invalid files show an inline message before anything is uploaded; a loaded file sits in a slot row with a remove key.
 
+### Engine keys (Claude / This device)
+Two radio keys with an LED above the commit key, shown only where both engines can run.
+
+### Output tray
+A chassis strip under the paper: one line about the canvas (or the last export), then Copy, PNG, SVG, Save (the .excalidraw file) and Earlier as plain keys. No orange. On phones the line sits above the keys and the download icons drop out.
+
+### Earlier canvases
+A popover of recessed rows: thumbnail on white paper in both themes, title, counts and time, and a delete key.
+
 ### Example cells
-Coded cells (A1-A4) in a two-column grid; code in dim mono, title in body sans. Pressing one fills the text field.
+Cells in a two-column grid, each named by the notation it shows (Arrows, Decisions, Steps, Mermaid) in dim mono, title in body sans. Pressing one fills the text field.
 
 ### Canvas empty state
 Hand-drawn illustration of a note becoming a flowchart (inverted with the same filter Excalidraw uses in dark mode), a title and one hint. It is non-interactive and disappears once anything is on the canvas.

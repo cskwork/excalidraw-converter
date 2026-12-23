@@ -15,7 +15,7 @@ export interface ConvertFailure {
 const GENERIC_SERVER_MESSAGES = new Set(["internal server error", ""]);
 
 export const ENGINE_UNAVAILABLE_MESSAGE =
-  "The conversion engine isn't reachable from this server. Conversion runs through Claude Code on the machine hosting the app, so run it locally, or load the sample diagram to try the editor.";
+  "The conversion engine isn't reachable from this server. Draw this input on your device instead, or run the app locally.";
 
 /**
  * Describe a non-OK HTTP response from /api/convert.

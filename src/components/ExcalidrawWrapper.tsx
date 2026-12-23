@@ -29,10 +29,12 @@ interface ExcalidrawWrapperProps {
   /** False while the canvas is hidden (mobile panel view); fitting waits until it is shown. */
   visible: boolean;
   onChange?: (elements: readonly Record<string, unknown>[]) => void;
+  /** Hands out the editor API, for exports. */
+  onReady?: (api: ExcalidrawImperativeAPI) => void;
   theme?: "light" | "dark";
 }
 
-export function ExcalidrawWrapper({ scene, hasContent, visible, onChange, theme = "light" }: ExcalidrawWrapperProps) {
+export function ExcalidrawWrapper({ scene, hasContent, visible, onChange, onReady, theme = "light" }: ExcalidrawWrapperProps) {
   const [excalidrawAPI, setExcalidrawAPI] = useState<ExcalidrawImperativeAPI | null>(null);
   // Excalidraw hands out its API from its constructor, then loads its initial
   // (empty) scene asynchronously and resets history. A scene placed before that
@@ -44,9 +46,13 @@ export function ExcalidrawWrapper({ scene, hasContent, visible, onChange, theme 
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
 
-  const handleRef = useCallback((api: ExcalidrawImperativeAPI) => {
-    setExcalidrawAPI(api);
-  }, []);
+  const handleRef = useCallback(
+    (api: ExcalidrawImperativeAPI) => {
+      setExcalidrawAPI(api);
+      onReady?.(api);
+    },
+    [onReady],
+  );
 
   // Fit a freshly placed scene once the canvas is shown and Excalidraw has
   // measured it. A canvas that was hidden reports a 0x0 viewport until its
@@ -59,7 +65,7 @@ export function ExcalidrawWrapper({ scene, hasContent, visible, onChange, theme 
     pendingFit.current = false;
     const elements = excalidrawAPI.getSceneElements();
     if (elements.length === 0) return;
-    excalidrawAPI.scrollToContent(elements, { fitToViewport: true, viewportZoomFactor: 0.85 });
+    excalidrawAPI.scrollToContent(elements, { fitToViewport: true, viewportZoomFactor: 0.75 });
   }, [excalidrawAPI]);
 
   // Every state change (including the viewport measurement) is a chance to

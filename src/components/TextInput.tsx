@@ -23,7 +23,7 @@ export const TextInput = forwardRef<HTMLTextAreaElement, TextInputProps>(functio
         ref={ref}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Paste any text — meeting notes, code, documentation, lists..."
+        placeholder={"Cart -> Payment -> Receipt\n\nor paste notes, an outline, Mermaid or JSON"}
         className="converter-well converter-textarea"
         spellCheck
         aria-describedby="converter-text-count"

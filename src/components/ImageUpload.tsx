@@ -32,7 +32,7 @@ export function ImageUpload({ selected, onSelect, onClear }: ImageUploadProps) {
         accept={IMAGE_TYPES.join(",")}
         icon={<ImageIcon className="h-5 w-5" aria-hidden />}
         prompt={<>Drop an image here or <span className="converter-link">browse</span></>}
-        hint="PNG, JPEG, GIF, WebP — max 10MB"
+        hint="PNG, JPEG, GIF, WebP, up to 10 MB"
         validate={validate}
         onAccept={onSelect}
       />
@@ -43,7 +43,7 @@ export function ImageUpload({ selected, onSelect, onClear }: ImageUploadProps) {
           thumb={
             preview ? (
               // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
-              <img src={preview} alt={`Preview of ${selected.name}`} className="h-full w-full object-cover" />
+              <img src={preview} alt={`Preview of ${selected.name}`} className="h-full w-full object-cover" onError={() => setPreview(null)} />
             ) : (
               <ImageIcon className="h-4 w-4" aria-hidden />
             )
