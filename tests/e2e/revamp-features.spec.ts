@@ -20,19 +20,19 @@ test.describe("Hosted-demo fallback", () => {
     await alert.getByRole("button", { name: "Try the sample instead" }).click();
 
     await expect(page.getByTestId("status-detail")).toContainText("Sample loaded");
-    await expect(page.getByText("Upload something to generate a diagram")).not.toBeVisible();
+    await expect(page.getByText("Your diagram appears here")).not.toBeVisible();
   });
 
   test("the sample diagram survives a reload", async ({ page }) => {
     await ready(page);
     await page.getByRole("button", { name: "Load sample diagram" }).click();
     await expect(page.getByTestId("status-detail")).toContainText("Sample loaded");
-    await expect(page.getByText("Upload something to generate a diagram")).not.toBeVisible();
+    await expect(page.getByText("Your diagram appears here")).not.toBeVisible();
 
     await page.waitForTimeout(600); // debounced save
     await page.reload();
     await page.waitForSelector(".excalidraw", { timeout: 15_000 });
-    await expect(page.getByText("Upload something to generate a diagram")).not.toBeVisible();
+    await expect(page.getByText("Your diagram appears here")).not.toBeVisible();
   });
 });
 

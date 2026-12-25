@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { countScene, liveElements } from "@/lib/convert-client";
 import {
+  findEarlier,
   forgetEarlier,
   keepEarlier,
   readChoice,
@@ -45,6 +46,8 @@ export function useSession(claudeAvailable: boolean) {
   const [earlier, setEarlier] = useState<EarlierCanvas[]>([]);
   const [saved, setSaved] = useState(true);
   const [hydrated, setHydrated] = useState(false);
+  /** True when this visit opened with the drawing of an earlier one. */
+  const [restored, setRestored] = useState(false);
 
   const sceneNonce = useRef(0);
   const awaitingRestore = useRef(false);
@@ -75,6 +78,7 @@ export function useSession(claudeAvailable: boolean) {
     if (stored.length > 0) {
       awaitingRestore.current = true;
       show(stored);
+      setRestored(true);
     }
     setHydrated(true);
   }, [claudeAvailable, show]);
@@ -135,14 +139,17 @@ export function useSession(claudeAvailable: boolean) {
     [flush],
   );
 
-  /** Puts a new diagram on the canvas. Whatever it replaces moves to the earlier canvases. */
+  /** Puts a new diagram on the canvas. Whatever it replaces moves to the earlier canvases, and is returned. */
   const placeScene = useCallback(
-    (elements: readonly SceneElement[]) => {
+    (elements: readonly SceneElement[]): EarlierCanvas | null => {
       awaitingRestore.current = false;
-      setEarlier(keepEarlier(current.current, elements));
+      const kept = keepEarlier(current.current, elements);
+      const replaced = findEarlier(kept, current.current);
+      setEarlier(kept);
       show(elements);
       dirty.current = true;
       flush();
+      return replaced;
     },
     [flush, show],
   );
@@ -169,6 +176,7 @@ export function useSession(claudeAvailable: boolean) {
     hasContent,
     counts,
     saved,
+    restored,
     earlier,
     placeScene,
     handleElementsChange,

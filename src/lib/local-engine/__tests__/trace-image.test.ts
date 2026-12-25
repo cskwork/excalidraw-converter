@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { traceImage, traceSkeletons, type Pixels } from "../trace-image";
+import { traceImage, traceSkeletons, writtenShapes, type Pixels } from "../trace-image";
 import { UnreadableInputError, type NodeShape } from "../types";
 
 type Rgb = readonly [number, number, number];
@@ -36,6 +36,22 @@ class Picture implements Pixels {
     return this;
   }
 }
+
+describe("writtenShapes", () => {
+  it("lists shapes with writing in reading order and leaves empty ones and containers out", () => {
+    const words = (cx: number, cy: number) => (x: number, y: number) => Math.abs(x - cx) < 24 && Math.abs(y - cy) < 6 && x % 8 < 4;
+    const picture = new Picture(600, 400);
+    for (const [cx, cy] of [[450, 100], [120, 104], [120, 300], [450, 300]]) picture.shape("rectangle", cx, cy, 130, 60, WHITE);
+    for (const [cx, cy] of [[450, 100], [120, 104], [450, 300]]) picture.paint(words(cx, cy), BLACK);
+    const places = writtenShapes(traceImage(picture)).map(({ area }) => [area.x < 300 ? "left" : "right", area.y < 200 ? "top" : "bottom"].join(" "));
+    expect(places).toEqual(["left top", "right top", "right bottom"]);
+  });
+
+  it("fills unfilled shapes with paper, so a tap inside selects them", () => {
+    const [box] = traceSkeletons(traceImage(new Picture(300, 200).shape("rectangle", 150, 100, 120, 60, WHITE)));
+    expect(box.backgroundColor).toBe("#ffffff");
+  });
+});
 
 describe("traceImage", () => {
   it("tells rectangles, ellipses and diamonds apart and keeps their fill", () => {
@@ -188,6 +204,66 @@ describe("traceImage", () => {
     expect(nodes).toHaveLength(3);
     expect(edges).toHaveLength(1);
     expect(edges.flatMap((e) => [e.from, e.to])).not.toContain(nodes[0].id);
+  });
+
+  /** A box drawn with four strokes that stop `gap` pixels short of the next corner. */
+  const openBox = (picture: Picture, cx: number, cy: number, w: number, h: number, gap: number) => {
+    const [l, r, t, b] = [cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2];
+    stroke(picture, [l, t], [r - gap, t]);
+    stroke(picture, [r, t], [r, b - gap]);
+    stroke(picture, [r, b], [l + gap, b]);
+    return stroke(picture, [l, b], [l, t + gap]);
+  };
+
+  it.each([0, 6, 12])("reads hand-drawn boxes whose corners stay open by %i, also in a ring of arrows", (opening) => {
+    const picture = new Picture(700, 400);
+    for (const [cx, cy] of [[120, 80], [580, 80], [120, 320], [580, 320]]) {
+      openBox(picture, cx, cy, 130, 70, opening).paint((x, y) => Math.abs(x - cx) < 24 && Math.abs(y - cy) < 6 && x % 8 < 4, BLACK);
+    }
+    picture.line(192, 506, 80, true).line(508, 194, 320, true);
+    stroke(picture, [580, 122], [580, 278]);
+    stroke(picture, [120, 278], [120, 122]);
+    expect(traceImage(picture).missed, `corners open by ${opening}`).toBe(0);
+    expect(links(picture)).toEqual({ guessed: false, edges: ["0,0 - 0,1", "0,0 - 1,0", "0,1 - 1,1", "1,0 - 1,1"] });
+  });
+
+  it("does not take the paper between two arrows for a box", () => {
+    const picture = new Picture(700, 300);
+    openBox(picture, 120, 150, 140, 100, 12);
+    openBox(picture, 580, 150, 140, 100, 12);
+    picture.line(196, 502, 120, true).line(504, 198, 180, true);
+    expect(traceImage(picture).nodes).toHaveLength(2);
+  });
+
+  it("keeps a box that was drawn askew", () => {
+    const picture = new Picture(400, 240);
+    stroke(picture, [80, 90], [320, 70], [326, 160], [84, 178], [80, 90]);
+    expect(traceImage(picture).nodes.map((n) => n.shape)).toEqual(["rectangle"]);
+  });
+
+  it("does not report outline scraps or a line drawn twice as missing", () => {
+    const picture = new Picture(700, 300);
+    for (const cx of [120, 580]) {
+      picture.shape("rectangle", cx, 150, 140, 100, WHITE);
+      stroke(picture, [cx - 50, 91], [cx + 30, 91]);
+    }
+    picture.line(194, 506, 150, true);
+    stroke(picture, [260, 155], [400, 155]);
+    expect(traceImage(picture)).toMatchObject({ missed: 0, edges: [{ heads: "end" }] });
+    // Words beside the line are reported.
+    picture.paint((x, y) => x > 320 && x < 380 && y > 108 && y < 122 && x % 8 < 5, BLACK);
+    expect(traceImage(picture).missed).toBe(1);
+  });
+
+  it("counts what it could not copy and does not link neighbours through it", () => {
+    const picture = new Picture(400, 700).shape("rectangle", 200, 80, 160, 70, WHITE).shape("rectangle", 200, 620, 160, 70, WHITE);
+    stroke(picture, [280, 300], [120, 300], [120, 400], [280, 400]);
+    stroke(picture, [200, 119], [200, 300]);
+    stroke(picture, [200, 400], [200, 581]);
+    const { edges, missed, nodes } = traceImage(picture);
+    expect(nodes).toHaveLength(2);
+    expect(edges).toEqual([]);
+    expect(missed).toBeGreaterThan(0);
   });
 
   it("explains an image without any closed shape", () => {

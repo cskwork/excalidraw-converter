@@ -105,7 +105,7 @@ The instrument ships in two colorways that follow the app theme: a putty chassis
 **Key Characteristics:**
 - Real controls rendered as keycaps: flat tops, a shaded skirt, 2-3px of travel on press.
 - Exactly one orange element on screen, and it is the action that commits.
-- State is always named in words (IDLE, READY, WORKING, PLOTTED, FAULT), never by color alone.
+- State is always named in words (IDLE, SAVED, READY, WORKING, PLOTTED, FAULT), never by color alone.
 - Wide mono legends for labels and readouts; a quiet grotesk for anything a person reads as prose.
 
 ## Colors
@@ -146,9 +146,9 @@ The instrument ships in two colorways that follow the app theme: a putty chassis
 
 ## Layout
 
-Desktop: a resizable panel (280-600px, default 360px) on the left, a 6px resize rail, the canvas filling the rest. Panel order is fixed: plate (wordmark + theme key), status window, mode keys, a groove, the scrolling input bay (field or drop bay, what it can read, then example cells and the sample key), the fault card when present, then the engine keys where both engines run, the commit key and a short note pinned to the bottom.
+Desktop: a resizable panel (280-600px, default 360px) on the left, a 6px resize rail, the canvas filling the rest. Panel order is fixed: plate (wordmark, language key, theme key, tagline), status window, mode keys, a groove, the scrolling input bay (field with example cells or drop bay, what it can read, then the sample key), the fault card when present, then the engine keys where both engines run, the commit key and a short note pinned to the bottom.
 
-Mobile (below 768px): a two-key Panel / Canvas switch on top; only one view shows at a time. Anything that places a diagram (conversion, sample) switches to Canvas.
+Mobile (below 768px): a two-key Panel / Canvas switch on top; only one view shows at a time. Anything that places a diagram (conversion, sample) switches to Canvas, and a return visit with a saved drawing opens there unless the visitor left from Panel. Screens up to 780px tall get a shorter text field, so the example cells stay above the commit key.
 
 Spacing: 16px panel gutters, 8px between keys, 6px between example cells, 20px between input sections.
 
@@ -175,27 +175,30 @@ Softly squared hardware corners: wells 6px, keys 7px, the commit key 9px, the st
 
 ### Mode keys (Text / File / Image)
 - **Role:** a real tablist; arrow keys, Home and End move between modes.
-- **Selected:** pressed position, bold legend, lit amber LED top-right.
+- **Selected:** pressed position, bold legend, lit amber LED at the end of the key.
 
 ### Status window
 - **Content:** state word, mm:ss clock with ghost 88:88 cells, one detail line (the conversion summary when plotted).
 - **Accessibility:** a polite live region announces the state; the clock is hidden from screen readers.
 
 ### Input wells
-- **Text field:** recessed well, orange caret, character meter below that turns fault-colored past 100,000 characters.
+- **Text field:** recessed well, orange caret, character meter on the label row that turns fault-colored past 100,000 characters.
 - **Drop bays:** hatched recessed slot; drag-over draws a 2px orange inner ring; invalid files show an inline message before anything is uploaded; a loaded file sits in a slot row with a remove key.
 
 ### Engine keys (Claude / This device)
 Two radio keys with an LED above the commit key, shown only where both engines can run.
 
 ### Output tray
-A chassis strip under the paper: one line about the canvas (or the last export), then Copy, PNG, SVG, Save (the .excalidraw file) and Earlier as plain keys. No orange. On phones the line sits above the keys and the download icons drop out.
+A chassis strip under the paper: one line about the canvas (or the last export) with a Previous drawing key right after something was replaced, then Copy for Excalidraw, Copy image, PNG, SVG, .excalidraw and Earlier as plain keys. No orange. On phones the line sits above two rows of keys (copying, then files and history), set in the body font.
+
+### Naming strip
+A chassis strip above the paper after a picture is traced: the piece of the picture, one field, Next (Skip while empty, Done at the end) and a close key. It never covers the drawing.
 
 ### Earlier canvases
 A popover of recessed rows: thumbnail on white paper in both themes, title, counts and time, and a delete key.
 
 ### Example cells
-Cells in a two-column grid, each named by the notation it shows (Arrows, Decisions, Steps, Mermaid) in dim mono, title in body sans. Pressing one fills the text field.
+Cells in a two-column grid, each named by the notation it shows (Sentences, Arrows, Steps, Mermaid) in dim mono, title in body sans. Pressing one fills the text field.
 
 ### Canvas empty state
 Hand-drawn illustration of a note becoming a flowchart (inverted with the same filter Excalidraw uses in dark mode), a title and one hint. It is non-interactive and disappears once anything is on the canvas.
@@ -203,6 +206,7 @@ Hand-drawn illustration of a note becoming a flowchart (inverted with the same f
 ## Do's and Don'ts
 
 ### Do:
+- **Do** write every label in both languages with `say(english, korean)`; Korean legends use the body font at weight 600 without uppercase or tracking.
 - **Do** keep every control a real button, tab or separator with keyboard support; the keycap look is a skin on standard affordances.
 - **Do** name state in words in the status window whenever something changes.
 - **Do** keep the orange for the single commit action.

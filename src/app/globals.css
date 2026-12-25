@@ -136,16 +136,18 @@ body {
 
 .converter-heading {
 	font-family: var(--font-legend), ui-monospace, monospace;
-	font-size: 0.9375rem;
+	font-size: 0.875rem;
 	font-weight: 600;
-	letter-spacing: 0.06em;
+	line-height: 1.3;
+	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--ink);
 }
 
 .converter-subheading {
-	font-size: 0.875rem;
-	color: var(--ink-dim);
+	margin-top: 2px;
+	font-size: 0.9375rem;
+	color: var(--ink);
 }
 
 .converter-legend {
@@ -204,20 +206,20 @@ body {
 	transform: none;
 }
 
-/* Mode keys: an LED in the corner reports the selected mode */
+/* Mode and view keys: an LED at the end reports the selected one */
 .converter-tab {
 	position: relative;
 	flex: 1 1 0;
-	flex-direction: column;
-	gap: 5px;
-	min-height: 58px;
-	padding: 8px 6px 9px;
+	gap: 7px;
+	min-height: 46px;
+	padding: 0 16px 2px 6px;
 }
 
 .converter-tab__led {
 	position: absolute;
-	top: 7px;
+	top: 50%;
 	right: 8px;
+	margin-top: -4px;
 	width: 6px;
 	height: 6px;
 	border-radius: 999px;
@@ -321,14 +323,10 @@ body {
 	}
 }
 
-.converter-toggle {
-	min-height: 44px;
-	padding: 0 12px;
-	font-size: 0.875rem;
-}
-
-.converter-toggle__label {
-	color: inherit;
+.converter-plate-key {
+	width: 44px;
+	flex-shrink: 0;
+	padding: 0;
 }
 
 .converter-icon-key {
@@ -445,7 +443,7 @@ body {
 	width: 100%;
 	height: 10.5rem;
 	resize: vertical;
-	min-height: 8rem;
+	min-height: 7rem;
 	max-height: 60dvh;
 	padding: 10px 12px;
 	font-size: 1rem;
@@ -461,6 +459,13 @@ body {
 .converter-textarea:focus-visible {
 	outline: 2px solid var(--focus);
 	outline-offset: 1px;
+}
+
+/* Laptops and short phones: the examples stay in view above the commit key */
+@media (max-height: 780px) {
+	.converter-textarea {
+		height: 7.25rem;
+	}
 }
 
 .converter-meter {
@@ -569,6 +574,77 @@ body {
 	color: var(--fault-ink);
 }
 
+.converter-note {
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	color: var(--ink);
+}
+
+.converter-note strong {
+	font-weight: 700;
+}
+
+/* ---------- Naming traced shapes: the strip above the paper ---------- */
+
+.converter-naming {
+	display: flex;
+	flex-shrink: 0;
+	align-items: flex-end;
+	gap: 10px;
+	padding: 10px 12px 12px;
+	background: var(--chassis);
+	border-bottom: 1px solid var(--chassis-edge);
+	color: var(--ink);
+}
+
+.converter-naming__picture {
+	width: 148px;
+	height: 68px;
+	flex-shrink: 0;
+	object-fit: contain;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: inset 0 0 0 1px rgba(40, 34, 26, 0.18);
+}
+
+.converter-naming__field {
+	display: flex;
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 420px;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.converter-naming__label {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.converter-naming__count {
+	margin-left: 4px;
+	font-family: var(--font-legend), ui-monospace, monospace;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-dim);
+}
+
+.converter-naming__input {
+	width: 100%;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 0;
+	font-size: 1rem;
+	caret-color: var(--orange);
+}
+
+.converter-naming__next {
+	min-width: 72px;
+	flex-shrink: 0;
+}
+
 /* ---------- Example cells ---------- */
 
 .converter-cells {
@@ -582,9 +658,9 @@ body {
 	flex-direction: column;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 6px;
-	min-height: 58px;
-	padding: 7px 9px 9px;
+	gap: 3px;
+	min-height: 54px;
+	padding: 6px 10px 9px;
 	text-align: left;
 	text-transform: none;
 	letter-spacing: 0;
@@ -672,6 +748,7 @@ body {
 .converter-tray {
 	display: flex;
 	flex-shrink: 0;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px 16px;
@@ -679,6 +756,18 @@ body {
 	background: var(--chassis);
 	border-top: 1px solid var(--chassis-edge);
 	color: var(--ink);
+}
+
+.converter-tray__line {
+	display: flex;
+	flex: 1 1 240px;
+	min-width: 0;
+	align-items: center;
+	gap: 12px;
+}
+
+.converter-tray__undo {
+	flex-shrink: 0;
 }
 
 .converter-tray__detail {
@@ -851,6 +940,7 @@ body {
 }
 
 .converter-empty-state__hint {
+	text-wrap: balance;
 	font-size: 0.875rem;
 	color: #5c5850;
 }
@@ -898,24 +988,79 @@ body {
 		align-items: stretch;
 	}
 
+	.converter-tray__line {
+		flex: none;
+		justify-content: space-between;
+	}
+
+	/* Two ways to copy above, the files and the history below */
 	.converter-tray__keys {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
 		gap: 6px;
 	}
 
-	.converter-tray__keys .converter-key {
-		flex: 1 1 auto;
-		padding: 0 6px;
+	.converter-tray .converter-key {
+		padding: 0 4px;
+		font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+		font-weight: 600;
 		letter-spacing: 0;
+		text-transform: none;
 	}
 
-	/* Names and count carry the meaning; the icons would not fit five across */
+	.converter-tray .converter-tray__undo {
+		padding: 0 12px;
+	}
+
+	.converter-tray__keys .converter-tray__copy {
+		grid-column: span 6;
+	}
+
+	.converter-tray__keys .converter-tray__copy:first-child {
+		grid-column: span 7;
+	}
+
+	.converter-tray__keys .converter-tray__copy + .converter-tray__copy {
+		grid-column: span 5;
+	}
+
+	.converter-tray__keys .converter-tray__download {
+		grid-column: span 2;
+	}
+
+	/* The longest name of the row */
+	.converter-tray__keys .converter-tray__download:nth-child(5) {
+		grid-column: span 5;
+	}
+
+	.converter-tray__keys .converter-tray__history {
+		grid-column: span 3;
+	}
+
 	.converter-tray__icon,
 	.converter-tray__word {
 		display: none;
 	}
 
 	.converter-earlier {
-		bottom: 124px;
+		bottom: 172px;
+	}
+
+	.converter-naming {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.converter-naming__picture {
+		width: 112px;
+	}
+
+	.converter-naming__field {
+		flex-basis: calc(100% - 130px);
+	}
+
+	.converter-naming__next {
+		flex: 1;
 	}
 
 	.converter-root[data-view="canvas"] .converter-sidebar {
@@ -945,4 +1090,21 @@ body {
 	.converter-icon-key:active {
 		transform: none !important;
 	}
+}
+
+/* Hangul legends: the mono face has no Hangul, and its wide spaces and tracking pull the words apart */
+:lang(ko) :is(.converter-key, .converter-primary, .converter-legend, .converter-lcd__phase, .converter-cell__code) {
+	font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+:lang(ko) .converter-primary {
+	font-size: 1.0625rem;
+	font-weight: 700;
+}
+
+:lang(ko) .converter-tab.is-active {
+	font-weight: 700;
 }

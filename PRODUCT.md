@@ -25,13 +25,14 @@ The output is not a picture: it is native Excalidraw elements (shapes, bound tex
 
 - Single-screen tool: an input panel (Text / File / Image modes) beside a full Excalidraw canvas.
 - An on-device engine converts in the browser on every deployment (added 2026-12-23). A second engine runs through the Claude Agent SDK and authenticates with the local Claude Code CLI OAuth session. It works when the app runs locally on a machine with Claude Code signed in. The hosted Vercel deployment has no such session, and its `/api/convert` returns HTTP 500 (observed 2026-09-24). The hosted site therefore offers only the on-device engine.
-- Work persists in localStorage (canvas elements, the last eight replaced canvases, text draft, input mode, engine, theme).
+- Work persists in localStorage (canvas elements, the last eight replaced canvases, text draft, input mode, engine, theme, phone view). The language choice is a cookie.
 
 ## Capabilities and Constraints
 
 - Inputs: text up to 100,000 characters, files and images up to 10 MB. Images are checked by magic bytes on the server.
 - Server timeout 120 s, client timeout 130 s.
 - Light and dark themes, following the system preference on first visit.
+- English and Korean interface, following the browser language on first visit (added 2026-12-25).
 - No accounts, no analytics, no database.
 - MIT licensed, open source on GitHub (cskwork/excalidraw-converter).
 

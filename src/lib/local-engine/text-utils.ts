@@ -21,6 +21,6 @@ export function indentOf(line: string): number {
   return Array.from(lead).reduce((sum, ch) => sum + (ch === "\t" ? 4 : 1), 0);
 }
 
-export function plural(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+export function plural(count: number, noun: string, many = `${noun}s`): string {
+  return `${count} ${count === 1 ? noun : many}`;
 }

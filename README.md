@@ -14,15 +14,19 @@ Live interface: [excalidraw-converter.vercel.app](https://excalidraw-converter.v
 
 | Input | On this device (everywhere) | Claude (local run) |
 |-------|-----------------------------|--------------------|
-| Text | Arrow notation (`A -> B: label`), numbered steps, outlines, one step per sentence | Free-form descriptions |
-| Mermaid | Flowchart, sequence, class | Read as text |
+| Text | Arrow notation (`A -> B: label`), numbered steps, outlines, one step per sentence with a branch for each condition ("if …", "~하면") | Free-form descriptions |
+| Mermaid | Flowchart (databases stay cylinders, subgraphs become areas), sequence, class | Read as text |
 | `.csv` | Table, or a graph from `from`/`to` or `parent`/`manager` columns (ids or names) | Free-form |
 | `.json`, `.xml` | Linked records; `nodes` + `edges` JSON becomes that graph | Free-form |
 | `.md`, `.txt`, `.html` | Same as text | Free-form |
-| Image | Traces clear boxes, ellipses, diamonds and the lines between them; text is not read | Photos, handwriting, text |
+| Image | Traces clear boxes, ellipses, diamonds and the lines between them; text is not read, so you type it box by box beside the matching piece of the picture | Photos, handwriting, text |
 
-Every result can be edited, copied as an image, or downloaded as PNG, SVG or `.excalidraw`. A canvas
-that a new diagram replaces is kept under **Earlier** (the last eight, in this browser).
+Every result can be edited, copied as shapes for Excalidraw or as an image, or downloaded as PNG, SVG
+or `.excalidraw`. A canvas that a new diagram replaces can be brought back with **Previous drawing**
+or from **Earlier** (the last eight, in this browser).
+
+The interface speaks English and Korean. It follows the browser language; the key beside the theme key
+switches it and remembers the choice in a cookie (`excalidraw-converter-lang`), so the page is rendered per request.
 
 ## Problem
 
@@ -118,14 +122,14 @@ images up to 10 MB; images must be PNG, JPEG, GIF, or WebP; documents `.txt .md 
 
 ## Testing
 
-Run on 2026-12-23 (macOS), same commands as CI:
+Run on 2026-12-25 (macOS), same commands as CI:
 
 | Command | Result |
 |---------|--------|
 | `npx tsc --noEmit` | no errors |
 | `npx eslint . --max-warnings 0` | no issues |
-| `npm run test:coverage` (Vitest, 12 files) | **298 passed, 0 failed, 0 skipped**; `src/lib` coverage about 91% statements, 87% branches |
-| `npx playwright test` (Chromium, 8 specs) | **49 passed, 0 failed, 0 skipped** |
+| `npm run test:coverage` (Vitest, 15 files) | **384 passed, 0 failed, 0 skipped**; `src/lib` coverage about 92% statements, 88% branches |
+| `npx playwright test` (Chromium, 9 specs) | **55 passed, 0 failed, 0 skipped** |
 | `npm run build` | succeeds |
 
 Set `E2E_PORT` when port 3000 is taken.
@@ -138,8 +142,10 @@ CI (`.github/workflows/ci.yml`) runs these on every push and pull request to `ma
 
 ## Limitations and next steps
 
-- The on-device engine follows notation; it does not understand loose prose. Image tracing needs a clear
-  picture with closed outlines, does not read text, and leaves the arrowhead off when lines touch or
+- The on-device engine follows notation; in prose it recognises sentences, order and common English and Korean conditions, and nothing else. It ends a branch
+  whose words say that something went wrong, joins the others to the next sentence, and says which it did. Image tracing needs a clear
+  picture, closes gaps in an outline up to 2% of the picture's longer side, does not read text, says how many lines
+  or words it could not copy, and leaves the arrowhead off when lines touch or
   the direction is unclear. A line is followed straight through a crossing; where lines share a trunk or
   run together the status asks you to check which shapes they join.
 - It draws at most 150 boxes and 400 arrows, or a table of 40 rows by 10 columns, and says when it stops.
