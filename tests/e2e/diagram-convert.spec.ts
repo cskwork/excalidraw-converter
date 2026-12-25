@@ -181,7 +181,7 @@ test.describe("Diagram Conversion Flow", () => {
 
     // The placeholder should be gone since we have elements now
     await expect(
-      page.locator("text=Upload something to generate a diagram")
+      page.locator("text=Your diagram appears here")
     ).not.toBeVisible();
 
     // Take screenshot of the resulting diagram

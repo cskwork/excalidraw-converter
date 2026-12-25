@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Martian_Mono } from "next/font/google";
+import { requestLocale } from "./request-locale";
 import "./globals.css";
 
 const body = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -24,13 +25,13 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${body.variable} ${legend.variable}`}>
+    <html lang={await requestLocale()} className={`${body.variable} ${legend.variable}`}>
       <body className={body.className}>{children}</body>
     </html>
   );

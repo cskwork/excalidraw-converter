@@ -1,3 +1,4 @@
+import { say } from "../i18n";
 import { cleanLabel, clip, plural } from "./text-utils";
 import {
   fillForDepth,
@@ -92,7 +93,7 @@ function readRecords(root: RecordNode, source: string): Reading {
     // No more than MAX_NODES can ever be drawn, so there is no point in queueing further.
     if (queue.length <= MAX_NODES) for (const child of record.children) queue.push({ record: child, parent: id, depth: depth + 1 });
   }
-  const notes = stopped ? [`Stopped at ${MAX_NODES} boxes; deeper levels are left out.`] : [];
+  const notes = stopped ? [say(`Stopped at ${MAX_NODES} boxes; deeper levels are left out.`, `상자 ${MAX_NODES}개까지만 그렸습니다. 더 깊은 단계는 뺐습니다.`)] : [];
   return { kind: "graph", source, notes, graph: { title: null, nodes, edges } };
 }
 
@@ -102,10 +103,10 @@ export function readJson(text: string, name: string): Reading {
     data = JSON.parse(text);
   } catch (error) {
     const reason = error instanceof Error ? ` (${clip(error.message, 120)})` : "";
-    throw new UnreadableInputError(`This isn't valid JSON${reason}. Fix it and try again.`);
+    throw new UnreadableInputError(say(`This isn't valid JSON${reason}. Fix it and try again.`, `JSON 문법이 맞지 않습니다${reason}. 고친 뒤 다시 변환해 주세요.`));
   }
   if (!isObject(data) || Object.keys(data).length === 0) {
-    throw new UnreadableInputError("This JSON has no objects or lists to draw.");
+    throw new UnreadableInputError(say("This JSON has no objects or lists to draw.", "이 JSON에는 그릴 객체나 목록이 없습니다."));
   }
   const list = Array.isArray(data) ? data : (data.edges ?? data.links);
   if (Array.isArray(list) && list.length > 0 && list.every(isObject)) {
@@ -113,15 +114,15 @@ export function readJson(text: string, name: string): Reading {
     const linked = readLinks(list, named);
     if (linked) return linked;
   }
-  return readRecords(fromJson(name, data), "JSON structure");
+  return readRecords(fromJson(name, data), say("JSON structure", "JSON 구조"));
 }
 
 export function readXml(text: string): Reading {
   const doc = new DOMParser().parseFromString(text, "application/xml");
   if (doc.getElementsByTagName("parsererror").length > 0) {
-    throw new UnreadableInputError("This isn't well-formed XML. Check for unclosed tags and try again.");
+    throw new UnreadableInputError(say("This isn't well-formed XML. Check for unclosed tags and try again.", "XML 문법이 맞지 않습니다. 닫히지 않은 태그를 확인한 뒤 다시 변환해 주세요."));
   }
-  return readRecords(fromXml(doc.documentElement), "XML structure");
+  return readRecords(fromXml(doc.documentElement), say("XML structure", "XML 구조"));
 }
 
 /* ---------- Rows: links, hierarchies and tables ---------- */
@@ -222,12 +223,12 @@ function readLinks(rows: readonly Row[], namedNodes: readonly Row[]): Reading | 
   const unused = Object.keys(columns).filter((key) => key.trim() !== "" && !used.includes(key));
   return {
     kind: "graph",
-    source: hierarchical ? "parent and child rows" : "from/to rows",
+    source: hierarchical ? say("parent and child rows", "상위·하위 관계 행") : say("from/to rows", "from/to 행"),
     notes: [
-      ...(ambiguous.size > 0 ? [`${clip([...ambiguous].join(", "), 80)} names more than one row; linked to the first.`] : []),
-      ...(merged.size > 0 ? [`${clip([...merged].join(", "), 80)} appears in more than one row; drawn as one box.`] : []),
-      ...(unused.length > 0 ? [`${plural(unused.length, "column")} left out: ${clip(unused.join(", "), 80)}.`] : []),
-      ...(overflow ? [`Stopped at ${MAX_NODES} boxes or ${MAX_EDGES} arrows.`] : []),
+      ...(ambiguous.size > 0 ? [say(`${clip([...ambiguous].join(", "), 80)} names more than one row; linked to the first.`, `이름이 같은 행이 여럿이라 첫 행에 이었습니다: ${clip([...ambiguous].join(", "), 80)}.`)] : []),
+      ...(merged.size > 0 ? [say(`${clip([...merged].join(", "), 80)} appears in more than one row; drawn as one box.`, `여러 행에 나오는 이름은 상자 하나로 그렸습니다: ${clip([...merged].join(", "), 80)}.`)] : []),
+      ...(unused.length > 0 ? [say(`${plural(unused.length, "column")} left out: ${clip(unused.join(", "), 80)}.`, `쓰지 않은 열 ${unused.length}개: ${clip(unused.join(", "), 80)}.`)] : []),
+      ...(overflow ? [say(`Stopped at ${MAX_NODES} boxes or ${MAX_EDGES} arrows.`, `상자 ${MAX_NODES}개, 화살표 ${MAX_EDGES}개까지만 그렸습니다.`)] : []),
     ],
     graph: { title: null, nodes: [...nodes.values()], edges },
   };
@@ -273,7 +274,7 @@ export function readCsv(text: string, title: string | null): Reading {
   const head = text.split(/\r?\n/, 1)[0];
   const delimiter = [",", ";", "\t"].reduce((best, d) => (head.split(d).length > head.split(best).length ? d : best));
   const rows = parseDelimited(text, delimiter);
-  if (rows.length === 0) throw new UnreadableInputError("This CSV has no rows to draw.");
+  if (rows.length === 0) throw new UnreadableInputError(say("This CSV has no rows to draw.", "이 CSV에는 그릴 행이 없습니다."));
 
   const [header, ...body] = rows;
   if (body.length > 0) {
@@ -288,9 +289,9 @@ export function readCsv(text: string, title: string | null): Reading {
     .slice(0, MAX_TABLE_ROWS + 1)
     .map((cells) => Array.from({ length: shownColumns }, (_, i) => clip(cleanLabel(cells[i] ?? ""), MAX_FIELD_LENGTH)));
   const notes: string[] = [];
-  if (rows.length > shown.length) notes.push(`Shows the first ${MAX_TABLE_ROWS} of ${plural(body.length, "row")}.`);
-  if (columns > shownColumns) notes.push(`Shows the first ${shownColumns} of ${columns} columns.`);
-  return { kind: "table", source: "CSV rows", notes, title, rows: shown };
+  if (rows.length > shown.length) notes.push(say(`Shows the first ${MAX_TABLE_ROWS} of ${plural(body.length, "row")}.`, `${body.length}행 가운데 처음 ${MAX_TABLE_ROWS}행만 그렸습니다.`));
+  if (columns > shownColumns) notes.push(say(`Shows the first ${shownColumns} of ${columns} columns.`, `${columns}열 가운데 처음 ${shownColumns}열만 그렸습니다.`));
+  return { kind: "table", source: say("CSV rows", "CSV 행"), notes, title, rows: shown };
 }
 
 /* ---------- HTML: headings, lists and paragraphs ---------- */

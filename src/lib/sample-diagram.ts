@@ -7,9 +7,12 @@
  * `convertToExcalidrawElements` in the browser.
  */
 
+import { say } from "./i18n";
+
 export interface SampleNode {
   readonly id: string;
   readonly label: string;
+  readonly labelKo: string;
   readonly fill: string;
   readonly shape: "rectangle" | "ellipse" | "diamond";
 }
@@ -17,12 +20,12 @@ export interface SampleNode {
 export const SAMPLE_TITLE = "Sample: how Excalidraw Converter works";
 
 export const SAMPLE_NODES: readonly SampleNode[] = [
-  { id: "sample-input", label: "Your input\ntext, file or image", fill: "#ffec99", shape: "rectangle" },
-  { id: "sample-route", label: "/api/convert", fill: "#e9ecef", shape: "rectangle" },
-  { id: "sample-agent", label: "Claude Agent SDK\nwrites elements", fill: "#ffd8a8", shape: "rectangle" },
-  { id: "sample-valid", label: "Valid\nelements?", fill: "#d0bfff", shape: "diamond" },
-  { id: "sample-layout", label: "Auto layout", fill: "#a5d8ff", shape: "rectangle" },
-  { id: "sample-editor", label: "Excalidraw editor\nfully editable", fill: "#b2f2bb", shape: "ellipse" },
+  { id: "sample-input", label: "Your input\ntext, file or image", labelKo: "내 입력\n글, 파일, 사진", fill: "#ffec99", shape: "rectangle" },
+  { id: "sample-route", label: "Reader\nthis browser or Claude", labelKo: "읽기\n이 브라우저 또는 Claude", fill: "#e9ecef", shape: "rectangle" },
+  { id: "sample-agent", label: "Shapes and\nconnections", labelKo: "도형과 연결", fill: "#ffd8a8", shape: "rectangle" },
+  { id: "sample-valid", label: "Anything\nto draw?", labelKo: "그릴 것이\n있나?", fill: "#d0bfff", shape: "diamond" },
+  { id: "sample-layout", label: "Auto layout", labelKo: "자동 배치", fill: "#a5d8ff", shape: "rectangle" },
+  { id: "sample-editor", label: "Excalidraw editor\nfully editable", labelKo: "Excalidraw 편집기\n모두 고칠 수 있음", fill: "#b2f2bb", shape: "ellipse" },
 ];
 
 const NODE_WIDTH = 210;
@@ -55,7 +58,7 @@ export function buildSampleSkeleton(): Skeleton[] {
       id: "sample-title",
       x: 0,
       y: 0,
-      text: SAMPLE_TITLE,
+      text: say(SAMPLE_TITLE, "예시: Excalidraw Converter의 작동 방식"),
       fontSize: 28,
       strokeColor: "#1e1e1e",
     },
@@ -75,7 +78,7 @@ export function buildSampleSkeleton(): Skeleton[] {
       strokeColor: "#1e1e1e",
       strokeWidth: 2,
       roughness: 1,
-      label: { text: node.label, fontSize: 20 },
+      label: { text: say(node.label, node.labelKo), fontSize: 20 },
     });
   });
 
@@ -106,7 +109,7 @@ export function buildSampleSkeleton(): Skeleton[] {
       start: { id: SAMPLE_NODES[i].id },
       end: { id: SAMPLE_NODES[i + 1].id },
     };
-    if (SAMPLE_NODES[i].id === "sample-valid") arrow.label = { text: "yes" };
+    if (SAMPLE_NODES[i].id === "sample-valid") arrow.label = { text: say("yes", "예") };
     skeletons.push(arrow);
   }
 

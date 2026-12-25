@@ -65,6 +65,10 @@ export const FILL = {
   step: "#a5d8ff",
   terminal: "#b2f2bb",
   decision: "#ffec99",
+  /** Behind other shapes: a Mermaid subgraph. */
+  area: "#f1f3f5",
+  /** Hides nothing on white paper, but lets a tap inside the shape select it. */
+  paper: "#ffffff",
   /** Fills by depth for trees. */
   depth: ["#ffd8a8", "#a5d8ff", "#b2f2bb", "#eebefa", "#e9ecef"],
 } as const;

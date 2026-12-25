@@ -267,7 +267,7 @@ export function tableSkeletons(rows: readonly (readonly string[])[], title: stri
         y,
         width: widths[column],
         height: heights[rowIndex],
-        backgroundColor: rowIndex === 0 ? FILL.step : "transparent",
+        backgroundColor: rowIndex === 0 ? FILL.step : FILL.paper,
         fillStyle: "solid",
         strokeColor: INK,
         strokeWidth: 1,

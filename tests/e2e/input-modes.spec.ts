@@ -22,7 +22,7 @@ test.describe("Input Modes", () => {
   });
 
   test("switch to Image tab shows image drop zone", async ({ page }) => {
-    const imageTab = page.locator("button", { hasText: "Image" });
+    const imageTab = page.getByRole("tab", { name: "Image" });
     await imageTab.click();
     const dropZone = page.getByText("Drop an image here");
     await expect(dropZone).toBeVisible();

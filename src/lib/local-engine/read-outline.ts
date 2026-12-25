@@ -1,4 +1,6 @@
+import { say } from "../i18n";
 import { describeNode } from "./read-arrows";
+import { readConditions } from "./read-conditions";
 import { cleanLabel, indentOf, plural } from "./text-utils";
 import {
   fillForDepth,
@@ -18,8 +20,11 @@ interface Item {
   readonly rank: number;
 }
 
-export const NOT_ENOUGH_MESSAGE =
-  "Only one idea found, so there is nothing to connect. Write it as steps (Cart -> Payment -> Receipt), a bulleted outline, or a numbered list.";
+const notEnough = () =>
+  say(
+    "Only one idea found, so there is nothing to connect. Write it as steps (Cart -> Payment -> Receipt), a bulleted outline, or a numbered list.",
+    "내용이 하나뿐이라 이을 것이 없습니다. '장바구니 -> 결제 -> 영수증'처럼 화살표로 잇거나, 목록으로 적어 주세요.",
+  );
 
 const WRAPPED_LINE = 60;
 
@@ -93,9 +98,9 @@ function readInlineList(sentence: string): { title: string; steps: string[] } | 
 }
 
 function stepsReading(title: string | null, texts: readonly string[], source: string, notes: string[]): Reading {
-  if (texts.length < 2) throw new UnreadableInputError(NOT_ENOUGH_MESSAGE);
+  if (texts.length < 2) throw new UnreadableInputError(notEnough());
   const kept = texts.slice(0, MAX_NODES);
-  if (kept.length < texts.length) notes.push(`Stopped at ${MAX_NODES} of ${texts.length} steps.`);
+  if (kept.length < texts.length) notes.push(say(`Stopped at ${MAX_NODES} of ${texts.length} steps.`, `${texts.length}단계 가운데 ${MAX_NODES}단계까지만 그렸습니다.`));
   const nodes: GraphNode[] = kept.map((text, index) => ({ id: `n${index + 1}`, ...describeNode(text) }));
   const edges: GraphEdge[] = nodes.slice(1).map((node, index) => ({ from: nodes[index].id, to: node.id, heads: "end" }));
   return { kind: "steps", source, notes, graph: { title, nodes, edges } };
@@ -105,29 +110,60 @@ function stepsReading(title: string | null, texts: readonly string[], source: st
 export function readOutline(lines: readonly string[]): Reading {
   const { items, codeBlocks } = readItems(lines);
   const notes: string[] = [];
-  if (codeBlocks > 0) notes.push(`${plural(codeBlocks, "code block")} left out.`);
-  if (items.length === 0) throw new UnreadableInputError("Nothing to draw: no readable text was found.");
+  if (codeBlocks > 0) notes.push(say(`${plural(codeBlocks, "code block")} left out.`, `코드 블록 ${codeBlocks}개는 뺐습니다.`));
+  if (items.length === 0) throw new UnreadableInputError(say("Nothing to draw: no readable text was found.", "그릴 내용이 없습니다. 읽을 수 있는 글을 찾지 못했습니다."));
 
   const isProse = items.every((item) => item.kind === "plain" && item.rank === 100);
   if (isProse) {
     const sentences = items.flatMap((item) => splitSentences(item.text));
     const inline = sentences.length === 1 ? readInlineList(sentences[0]) : null;
-    if (inline) return stepsReading(inline.title, inline.steps, "a list of steps", notes);
-    notes.push("Read each sentence or line as one step, in order.");
-    return stepsReading(null, sentences, "plain text", notes);
+    if (inline) return stepsReading(inline.title, inline.steps, say("a list of steps", "단계 목록"), notes);
+    const { graph: branching, loose, ended, rejoined } = readConditions(sentences);
+    const named = loose.slice(0, 3);
+    // Which branch the next sentence follows is a guess, so it is always said.
+    const where =
+      ended.length > 0
+        ? say(
+            `${ended.slice(0, 3).map((c) => `“${c}”`).join(", ")}${ended.length > 3 ? ` and ${ended.length - 3} more` : ""} ${ended.length > 1 ? "end" : "ends"} there; the text goes on from the other branches.`,
+            `${ended.slice(0, 3).map((c) => `‘${c}’`).join(", ")}${ended.length > 3 ? ` 외 ${ended.length - 3}개` : ""} 길은 거기서 끝내고, 다음 문장은 나머지 길에 이었습니다.`,
+          )
+        : rejoined
+          ? say("All branches go on to the next sentence.", "갈라진 길은 모두 다음 문장으로 이었습니다.")
+          : "";
+    const check = loose.length > 0
+      ? [
+          say(
+            `Not joined to another “if”: ${named.map((c) => `“${c}”`).join(", ")}${loose.length > 3 ? ` and ${loose.length - 3} more` : ""}. To branch, start the other case with “Otherwise”.`,
+            `${named.map((c) => `‘${c}’`).join(", ")}${loose.length > 3 ? ` 외 ${loose.length - 3}개` : ""}은 갈림길로 그리지 못해 적힌 순서대로 이었습니다. 반대 경우를 ‘그렇지 않으면’으로 시작하면 갈라집니다.`,
+          ),
+        ]
+      : [];
+    if (branching) {
+      notes.push(
+        say(
+          loose.length > 0 ? "Drew only some “if” sentences as branches." : "Drew each “if” as a branch. Check where the branches lead.",
+          loose.length > 0 ? "‘~하면’ 문장 가운데 일부만 갈림길로 그렸습니다." : "‘~하면’ 문장을 갈림길로 그렸습니다. 각 길이 맞는지 확인해 주세요.",
+        ),
+        ...(where ? [where] : []),
+        ...check,
+      );
+      return { kind: "graph", source: say("plain text", "문장"), notes, graph: branching };
+    }
+    notes.push(say("Read each sentence or line as one step, in order.", "문장을 적힌 순서대로 한 단계씩 이었습니다."), ...check);
+    return stepsReading(null, sentences, say("plain text", "문장"), notes);
   }
 
   const [first, ...rest] = items;
   const underTitle = first.kind === "heading" && rest.length > 0 && rest.every((item) => item.rank > first.rank);
   const body = underTitle ? rest : items;
   if (body.every((item) => item.kind === "ordered" && item.rank === body[0].rank)) {
-    return stepsReading(underTitle ? cleanLabel(first.text) : null, body.map((item) => item.text), "a numbered list", notes);
+    return stepsReading(underTitle ? cleanLabel(first.text) : null, body.map((item) => item.text), say("a numbered list", "번호 목록"), notes);
   }
 
-  if (items.length < 2) throw new UnreadableInputError(NOT_ENOUGH_MESSAGE);
+  if (items.length < 2) throw new UnreadableInputError(notEnough());
   const kept = items.slice(0, MAX_NODES);
-  if (kept.length < items.length) notes.push(`Stopped at ${MAX_NODES} of ${items.length} items.`);
-  return { kind: "graph", source: "an outline", notes, graph: { title: null, ...connectOutline(kept) } };
+  if (kept.length < items.length) notes.push(say(`Stopped at ${MAX_NODES} of ${items.length} items.`, `${items.length}개 가운데 ${MAX_NODES}개까지만 그렸습니다.`));
+  return { kind: "graph", source: say("an outline", "목록"), notes, graph: { title: null, ...connectOutline(kept) } };
 }
 
 interface Ancestor {

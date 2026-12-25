@@ -84,7 +84,7 @@ test.describe("Saved session restore", () => {
 
     await page.reload();
     await page.waitForSelector("canvas.excalidraw__canvas.static", { timeout: 15_000 });
-    await expect(page.getByText("Upload something to generate a diagram")).not.toBeVisible();
+    await expect(page.getByText("Your diagram appears here")).not.toBeVisible();
     await expect.poll(async () => (await drawnBox(page)) !== null, { timeout: 10_000 }).toBe(true);
     expectFitted(await drawnBox(page));
 
@@ -125,7 +125,7 @@ test.describe("Mobile placement", () => {
     expectFitted(await drawnBox(page));
   });
 
-  test("a restored session is fitted when the canvas is first opened", async ({ page }) => {
+  test("coming back opens on the saved drawing, fitted", async ({ page }) => {
     await page.goto("/");
     await page.waitForSelector(".excalidraw", { state: "attached", timeout: 15_000 });
     await page.getByRole("button", { name: "Load sample diagram" }).click();
@@ -133,8 +133,7 @@ test.describe("Mobile placement", () => {
 
     await page.reload();
     await page.waitForSelector(".excalidraw", { state: "attached", timeout: 15_000 });
-    await expect(page.getByRole("tab", { name: "Panel" })).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("tab", { name: "Canvas" }).click();
+    await expect(page.getByRole("tab", { name: "Canvas" })).toHaveAttribute("aria-selected", "true");
     await expect.poll(async () => (await drawnBox(page)) !== null, { timeout: 10_000 }).toBe(true);
     await page.waitForTimeout(500);
     expectFitted(await drawnBox(page));

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  findEarlier,
   forgetEarlier,
   keepEarlier,
   MAX_EARLIER,
@@ -12,7 +13,7 @@ import {
   UNTITLED,
   type SceneElement,
 } from "../session-store";
-import { exportFileName } from "../export-scene";
+import { clipboardScene, exportFileName } from "../export-scene";
 
 const box = (id: string, extra: SceneElement = {}): SceneElement => ({ id, type: "rectangle", x: 0, y: 0, width: 9, height: 9, version: 1, ...extra });
 const label = (text: string, fontSize = 20, y = 0): SceneElement => ({ id: text, type: "text", text, fontSize, y });
@@ -42,6 +43,13 @@ describe("stored values", () => {
 });
 
 describe("earlier canvases", () => {
+  it("finds the drawing that was just replaced, also when it had been kept before", () => {
+    const list = keepEarlier([box("a", { x: 3 })]);
+    expect(findEarlier(list, [box("again", { x: 3, version: 9 })])?.id).toBe(list[0].id);
+    expect(findEarlier(list, [box("a", { x: 4 })])).toBeNull();
+    expect(findEarlier(list, [])).toBeNull();
+  });
+
   it("keeps the newest first, copies the elements and forgets on request", () => {
     const first = box("a");
     keepEarlier([first], [], 1);
@@ -121,5 +129,15 @@ describe("naming", () => {
     expect(exportFileName([label("My flow: v2/../x")], "png")).toBe("my-flow-v2-x.png");
     expect(exportFileName([label("결제 흐름")], "excalidraw")).toBe("결제-흐름.excalidraw");
     expect(exportFileName([label("???")], "svg")).toBe("diagram.svg");
+  });
+});
+
+describe("clipboardScene", () => {
+  it("holds live elements and only the files they use, in Excalidraw's own format", () => {
+    const image = { id: "i", type: "image", fileId: "f1" };
+    const copied = JSON.parse(clipboardScene([box("a"), box("b", { isDeleted: true }), image], { f1: 1, f2: 2 }));
+    expect(copied).toMatchObject({ type: "excalidraw/clipboard", files: { f1: 1 } });
+    expect(copied.elements.map((el: SceneElement) => el.id)).toEqual(["a", "i"]);
+    expect(copied.files).not.toHaveProperty("f2");
   });
 });

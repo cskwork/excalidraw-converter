@@ -1,4 +1,5 @@
 import { countScene, liveElements } from "./convert-client";
+import { say } from "./i18n";
 import { clip } from "./local-engine/text-utils";
 
 /**
@@ -16,6 +17,7 @@ export const STORAGE_KEYS = {
   theme: "excalidraw-converter:theme",
   engine: "excalidraw-converter:engine",
   earlier: "excalidraw-converter:earlier",
+  view: "excalidraw-converter:view",
 } as const;
 
 /** A canvas that was replaced and can be brought back. */
@@ -78,12 +80,15 @@ export function sceneTitle(elements: readonly SceneElement[]): string {
     const y = typeof el.y === "number" ? el.y : 0;
     if (text && (!best || size > best.size || (size === best.size && y < best.y))) best = { text, size, y };
   }
-  return best ? clip(best.text, 60) : UNTITLED;
+  return best ? clip(best.text, 60) : say(UNTITLED, "이름 없는 도표");
 }
 
 export function describeCounts(elements: readonly SceneElement[]): string {
   const { shapes, arrows } = countScene(elements);
-  return `${shapes} ${shapes === 1 ? "shape" : "shapes"}, ${arrows} ${arrows === 1 ? "connection" : "connections"}`;
+  return say(
+    `${shapes} ${shapes === 1 ? "shape" : "shapes"}, ${arrows} ${arrows === 1 ? "connection" : "connections"}`,
+    `도형 ${shapes}개, 연결 ${arrows}개`,
+  );
 }
 
 export function readEarlier(): EarlierCanvas[] {
@@ -97,7 +102,7 @@ export function readEarlier(): EarlierCanvas[] {
     return [
       {
         id,
-        title: typeof title === "string" ? title : UNTITLED,
+        title: typeof title === "string" ? title : say(UNTITLED, "이름 없는 도표"),
         savedAt: typeof savedAt === "number" ? savedAt : 0,
         elements,
       },
@@ -143,6 +148,14 @@ export function keepEarlier(
     if (writeStored(STORAGE_KEYS.earlier, next)) return next;
   }
   return all;
+}
+
+/** The kept entry that shows the same drawing, so it can be offered back right after it was replaced. */
+export function findEarlier(list: readonly EarlierCanvas[], elements: readonly SceneElement[]): EarlierCanvas | null {
+  const live = liveElements(elements);
+  if (live.length === 0) return null;
+  const look = signature(live);
+  return list.find((entry) => signature(entry.elements) === look) ?? null;
 }
 
 /**

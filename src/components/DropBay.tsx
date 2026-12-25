@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, X } from "lucide-react";
 
 interface DropBayProps {
@@ -16,6 +16,7 @@ interface DropBayProps {
 
 /** Recessed drop bay: click, Enter/Space, or drag a single file in. */
 export function DropBay({ label, accept, icon, prompt, hint, validate, onAccept }: DropBayProps) {
+  const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export function DropBay({ label, accept, icon, prompt, hint, validate, onAccept 
         role="button"
         tabIndex={0}
         aria-label={label}
-        aria-describedby={error ? `${inputId(label)}-error` : undefined}
+        aria-describedby={error ? errorId : undefined}
         onClick={() => inputRef.current?.click()}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -73,17 +74,13 @@ export function DropBay({ label, accept, icon, prompt, hint, validate, onAccept 
         aria-hidden
       />
       {error && (
-        <p id={`${inputId(label)}-error`} role="alert" className="converter-inline-error">
+        <p id={errorId} role="alert" className="converter-inline-error">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
           <span>{error}</span>
         </p>
       )}
     </div>
   );
-}
-
-function inputId(label: string): string {
-  return label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 
 interface SelectedItemProps {

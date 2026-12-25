@@ -1,3 +1,4 @@
+import { say } from "../i18n";
 import { cleanLabel, plural } from "./text-utils";
 import { FILL, MAX_EDGES, MAX_NODES, type GraphEdge, type GraphNode, type NodeShape, type Reading } from "./types";
 
@@ -130,11 +131,11 @@ export function readArrows(lines: readonly string[]): Reading {
   }
 
   const notes: string[] = [];
-  if (leftOut > 0) notes.push(`${plural(leftOut, "sub-heading")} left out.`);
-  if (overflow) notes.push(`Stopped at ${MAX_NODES} boxes or ${MAX_EDGES} arrows.`);
+  if (leftOut > 0) notes.push(say(`${plural(leftOut, "sub-heading")} left out.`, `소제목 ${leftOut}개는 뺐습니다.`));
+  if (overflow) notes.push(say(`Stopped at ${MAX_NODES} boxes or ${MAX_EDGES} arrows.`, `상자 ${MAX_NODES}개, 화살표 ${MAX_EDGES}개까지만 그렸습니다.`));
   return {
     kind: "graph",
-    source: "arrow notation",
+    source: say("arrow notation", "화살표 표기"),
     notes,
     graph: { title, nodes: [...nodes.values()], edges: [...edges.values()] },
   };

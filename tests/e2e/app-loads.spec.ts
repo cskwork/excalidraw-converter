@@ -29,7 +29,7 @@ test.describe("App Loading", () => {
     page,
   }) => {
     await page.goto("/");
-    const placeholder = page.getByText("Upload something to generate a diagram");
+    const placeholder = page.getByText("Your diagram appears here");
     await expect(placeholder).toBeVisible({ timeout: 15_000 });
   });
 

@@ -1,3 +1,4 @@
+import { say } from "../i18n";
 import { hasArrow, readArrows } from "./read-arrows";
 import { htmlToOutline, readCsv, readJson, readXml } from "./read-data";
 import { readOutline } from "./read-outline";
@@ -24,7 +25,10 @@ function readMermaid(text: string, notes: readonly string[] = []): Reading | nul
   const other = MERMAID_OTHER.exec(head)?.[1];
   if (other) {
     throw new UnreadableInputError(
-      `Mermaid ${other} diagrams can't be drawn as editable shapes yet. Flowcharts, sequence diagrams and class diagrams can.`,
+      say(
+        `Mermaid ${other} diagrams can't be drawn as editable shapes yet. Flowcharts, sequence diagrams and class diagrams can.`,
+        `Mermaid ${other} 도표는 아직 고칠 수 있는 도형으로 그리지 못합니다. flowchart, sequenceDiagram, classDiagram은 그릴 수 있습니다.`,
+      ),
     );
   }
   return MERMAID_SUPPORTED.test(head) ? { kind: "mermaid", source: "Mermaid", notes, code: text.trim().replace(BARE_HEAD, "$1$2\n") } : null;
@@ -38,14 +42,19 @@ export function readText(input: string): Reading {
   const limit = MAX_TEXT_LENGTH.toLocaleString("en-US");
   // Cut JSON is broken JSON, so there is no useful first part.
   if (isJson(whole) || looksLikeJson(whole)) {
-    throw new UnreadableInputError(`This JSON is longer than ${limit} characters. Save it as a .json file and add it in the File tab.`);
+    throw new UnreadableInputError(
+      say(
+        `This JSON is longer than ${limit} characters. Save it as a .json file and add it in the File tab.`,
+        `이 JSON은 ${limit}자를 넘습니다. .json 파일로 저장한 뒤 '파일'에서 넣어 주세요.`,
+      ),
+    );
   }
   try {
     const reading = readPlain(whole.slice(0, MAX_TEXT_LENGTH));
-    return { ...reading, notes: [...reading.notes, `Read the first ${limit} characters.`] };
+    return { ...reading, notes: [...reading.notes, say(`Read the first ${limit} characters.`, `처음 ${limit}자만 읽었습니다.`)] };
   } catch (error) {
     if (!(error instanceof UnreadableInputError)) throw error;
-    throw new UnreadableInputError(`${error.message} Only the first ${limit} characters were read.`);
+    throw new UnreadableInputError(`${error.message} ${say(`Only the first ${limit} characters were read.`, `처음 ${limit}자만 읽었습니다.`)}`);
   }
 }
 
@@ -53,7 +62,7 @@ function readPlain(text: string): Reading {
   const fences = [...text.matchAll(/^[ \t]*```mermaid[^\n]*\n([\s\S]*?)^[ \t]*```/gm)];
   if (fences.length > 0) {
     const extra = fences.length - 1;
-    const notes = extra > 0 ? [`Drew the first Mermaid block; ${plural(extra, "more block")} left out.`] : [];
+    const notes = extra > 0 ? [say(`Drew the first Mermaid block; ${plural(extra, "more block")} left out.`, `첫 번째 Mermaid만 그렸고 나머지 ${extra}개는 뺐습니다.`)] : [];
     const reading = readMermaid(fences[0][1], notes);
     if (reading) return reading;
   }
@@ -117,7 +126,7 @@ function looksLikeJson(text: string): boolean {
 /** An uploaded document, read by its extension. */
 export function readDocument(fileName: string, content: string): Reading {
   const text = content.replace(/^\uFEFF/, "");
-  if (text.trim() === "") throw new UnreadableInputError("This document is empty.");
+  if (text.trim() === "") throw new UnreadableInputError(say("This document is empty.", "빈 문서입니다."));
   const dot = fileName.lastIndexOf(".");
   const name = dot > 0 ? fileName.slice(0, dot) : fileName;
   switch (fileName.slice(dot + 1).toLowerCase()) {

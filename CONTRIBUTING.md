@@ -7,8 +7,8 @@ Thanks for your interest in contributing. This guide covers everything you need 
 **Prerequisites:** Node.js 18+ and npm.
 
 ```bash
-git clone https://github.com/cskwork/excalidraw-converter-marketing.git
-cd excalidraw-converter-marketing
+git clone https://github.com/cskwork/excalidraw-converter.git
+cd excalidraw-converter
 npm install
 npm run dev
 ```

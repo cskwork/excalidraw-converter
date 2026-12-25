@@ -13,8 +13,10 @@ localStorage keeps the session.
 | Converter UI | `src/components/ConverterApp.tsx` | Composes the panel, canvas and output tray; modes, shortcuts, mobile panel/canvas switch |
 | Session | `src/hooks/useSession.ts`, `src/lib/session-store.ts` | Drafts, settings, canvas and earlier canvases in localStorage; damaged data reads as empty, a full store drops the oldest earlier canvas first |
 | Conversion | `src/hooks/useConversion.ts` | Runs one conversion at a time with either engine; cancel, timeout, clock, failure messages |
-| On-device engine | `src/lib/local-engine/` | `read-*.ts` (input to a graph or table), `layout.ts` + `geometry.ts` (positions and arrows, with Dagre), `trace-image.ts` + `split-crossings.ts` (pixels to shapes and lines): all pure. `index.ts` is the only file that touches the DOM, Excalidraw or Mermaid |
-| Output | `src/components/OutputTray.tsx`, `src/lib/export-scene.ts` | Copy, PNG, SVG, `.excalidraw`, earlier canvases |
+| On-device engine | `src/lib/local-engine/` | `read-*.ts` (input to a graph or table; `read-conditions.ts` for branches in prose, `branch-ends.ts` for which of them the text goes on from), `mermaid-shapes.ts` (areas and databases), `layout.ts` + `geometry.ts` (positions and arrows, with Dagre), `trace-image.ts` + `split-crossings.ts` (pixels to shapes and lines): all pure. `index.ts` is the only file that touches the DOM, Excalidraw or Mermaid |
+| Output | `src/components/OutputTray.tsx`, `src/lib/export-scene.ts` | Copy as shapes or image, PNG, SVG, `.excalidraw`, earlier canvases |
+| Naming traced shapes | `src/components/NameShapes.tsx`, `src/lib/label-shape.ts` | Shows the writing of each traced shape and binds what the visitor types to it |
+| Language | `src/lib/i18n.ts`, `src/app/request-locale.ts` | English and Korean text side by side in `say(en, ko)`; the server picks from the cookie or `Accept-Language` |
 | Input widgets | `src/components/TextInput.tsx`, `FileUpload.tsx`, `ImageUpload.tsx`, `DropBay.tsx` | Text area and drag-and-drop bays; run client-side upload checks before anything is sent |
 | Status window | `src/components/StatusWindow.tsx` | Elapsed clock, result summary, error message |
 | Editor | `src/components/ExcalidrawWrapper.tsx` | Loads `@excalidraw/excalidraw` client-only (`next/dynamic`), places each new scene once per request (`nonce`), fits it to the viewport, and defers the fit if the canvas is hidden (mobile) |
